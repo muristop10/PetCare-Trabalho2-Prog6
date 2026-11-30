@@ -1,6 +1,6 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
-import { cores, fontes, raios, tipografia } from '../config/theme';
+import { cores, pesos, raios, tipografia } from '../config/theme';
 
 // Foto + lista de informações de um programador.
 // O último item (papel no projeto) aparece em destaque azul.
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     color: cores.texto,
   },
   itemDestaque: {
-    fontFamily: fontes.medio,
+    fontWeight: pesos.medio,
     color: cores.primaria,
   },
 });

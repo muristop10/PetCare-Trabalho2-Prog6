@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Dialog, Portal, Text } from 'react-native-paper';
 import BotaoGrande from './BotaoGrande';
 import { cores, espacos, raios, tipografia } from '../config/theme';
@@ -9,15 +9,14 @@ export default function DialogoConfirmacao({ visivel, titulo, texto, textoConfir
   return (
     <Portal>
       <Dialog visible={visivel} onDismiss={onCancelar} style={styles.dialogo}>
-        <View style={styles.conteudo}>
-          <Text style={styles.titulo}>{titulo}</Text>
+        <Dialog.Title style={styles.titulo}>{titulo}</Dialog.Title>
+        <Dialog.Content>
           <Text style={styles.texto}>{texto}</Text>
-
-          <View style={styles.botoes}>
-            <BotaoGrande texto={textoConfirmar} perigo onPress={onConfirmar} />
-            <BotaoGrande texto="Cancelar" contorno onPress={onCancelar} />
-          </View>
-        </View>
+        </Dialog.Content>
+        <Dialog.Actions style={styles.botoes}>
+          <BotaoGrande texto={textoConfirmar} perigo onPress={onConfirmar} style={styles.botao} />
+          <BotaoGrande texto="Cancelar" contorno onPress={onCancelar} style={styles.botao} />
+        </Dialog.Actions>
       </Dialog>
     </Portal>
   );
@@ -28,11 +27,6 @@ const styles = StyleSheet.create({
     marginHorizontal: espacos.margem,
     borderRadius: raios.modal,
   },
-  // marginTop: 0 tira o espaço que o Dialog do Paper coloca sozinho no primeiro filho
-  conteudo: {
-    marginTop: 0,
-    padding: 24,
-  },
   titulo: {
     ...tipografia.tituloModal,
     color: cores.texto,
@@ -40,10 +34,15 @@ const styles = StyleSheet.create({
   texto: {
     ...tipografia.corpo,
     color: cores.textoSecundario,
-    marginTop: 12,
   },
+  // Um botão embaixo do outro (o padrão do Dialog.Actions é lado a lado)
   botoes: {
-    marginTop: 24,
-    gap: 12,
+    flexDirection: 'column',
+    gap: espacos.entreCards,
+  },
+  // marginRight: 0 tira o espaço que o Dialog.Actions coloca entre os botões
+  botao: {
+    width: '100%',
+    marginRight: 0,
   },
 });

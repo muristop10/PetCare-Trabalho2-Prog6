@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SegmentedButtons } from 'react-native-paper';
 import { usePreventRemove } from '@react-navigation/native';
+import firebase from '../../config/firebaseConfig';
 import Cabecalho from '../../components/Cabecalho';
 import CampoSelecao from '../../components/CampoSelecao';
 import CampoTexto from '../../components/CampoTexto';
@@ -12,6 +13,9 @@ import { erroDataAgendamento, erroHora, mascararData, mascararHora } from '../..
 import { ehVeterinario } from '../../utils/servicos';
 import { cores, espacos, raios, tipografia } from '../../config/theme';
 
+const petsRef = firebase.database().ref('pets');
+const agendamentosRef = firebase.database().ref('agendamentos');
+
 const agendamentoVazio = { pet: '', servico: '', data: '', hora: '', observacoes: '' };
 
 // "servicos" ou "consultas", conforme o serviço escolhido
@@ -21,10 +25,11 @@ function tipoDoServico(servico) {
 
 // Serve para agendar (aba Agendar) e para editar (aberta pelo lápis em Agendamentos):
 // se vier um agendamento nos parâmetros da rota, é edição
-export default function AgendamentoFormScreen({ navigation, route, pets, onAdicionar, onEditar }) {
+export default function AgendamentoFormScreen({ navigation, route }) {
   const original = route.params?.agendamento ?? agendamentoVazio;
   const editando = Boolean(route.params?.agendamento);
 
+  const [pets, setPets] = useState([]);
   const [tipo, setTipo] = useState(tipoDoServico(original.servico));
   const [pet, setPet] = useState(original.pet);
   const [servico, setServico] = useState(original.servico);
@@ -35,6 +40,17 @@ export default function AgendamentoFormScreen({ navigation, route, pets, onAdici
   const [salvando, setSalvando] = useState(false);
   // Fica true quando a pessoa confirmou que quer sair (libera a saída da tela)
   const [saindo, setSaindo] = useState(false);
+
+  useEffect(() => {
+    const aoReceberPets = (snapshot) => {
+      const dados = snapshot.val() || {};
+      const lista = Object.keys(dados).map((id) => ({ id, ...dados[id] }));
+      setPets(lista);
+    };
+
+    petsRef.on('value', aoReceberPets);
+    return () => petsRef.off('value', aoReceberPets);
+  }, []);
 
   const alterado =
     pet !== original.pet ||
@@ -110,23 +126,25 @@ export default function AgendamentoFormScreen({ navigation, route, pets, onAdici
     setSaindo(true);
   }
 
-  // Grava no Firebase e só sai da tela se deu certo (se falhar, o AppNavigator mostra o erro)
+  // Grava no Firebase e só sai da tela se deu certo
   async function confirmar() {
     const dados = { pet, servico, data, hora, observacoes: observacoes.trim() };
 
     setSalvando(true);
-    // Na edição mantém o id e o status do agendamento original
-    const deuCerto = editando ? await onEditar({ ...original, ...dados }) : await onAdicionar(dados);
-    setSalvando(false);
-
-    if (!deuCerto) return;
-
-    if (editando) {
-      setSaindo(true);
-    } else {
-      limpar();
-      navigation.navigate('Agendamentos', { screen: 'ListaAgendamentos' });
+    try {
+      if (editando) {
+        await agendamentosRef.child(original.id).update(dados);
+        setSaindo(true);
+      } else {
+        // Todo agendamento novo começa como Pendente
+        await agendamentosRef.push({ ...dados, status: 'Pendente' });
+        limpar();
+        navigation.navigate('Agendamentos', { screen: 'ListaAgendamentos' });
+      }
+    } catch (error) {
+      alert('Erro ao salvar: ' + error.message);
     }
+    setSalvando(false);
   }
 
   // Cada opção do seletor Serviços / Consultas

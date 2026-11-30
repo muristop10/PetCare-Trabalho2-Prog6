@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { usePreventRemove } from '@react-navigation/native';
+import * as ImagePicker from 'expo-image-picker';
+import firebase from '../../config/firebaseConfig';
+import { CLOUDINARY_UPLOAD_PRESET, CLOUDINARY_UPLOAD_URL } from '../../config/cloudinary';
 import Cabecalho from '../../components/Cabecalho';
 import CampoTexto from '../../components/CampoTexto';
 import CampoOpcoes from '../../components/CampoOpcoes';
@@ -12,10 +15,12 @@ import { especies, sexos } from '../../config/dados';
 import { dataNascimentoValida, mascararData } from '../../utils/datas';
 import { cores, espacos, tipografia } from '../../config/theme';
 
-const petVazio = { nome: '', especie: '', raca: '', dataNascimento: '', sexo: '' };
+const petsRef = firebase.database().ref('pets');
+
+const petVazio = { nome: '', especie: '', raca: '', dataNascimento: '', sexo: '', foto: '' };
 
 // Serve para cadastrar e para editar: se vier um pet nos parâmetros da rota, é edição
-export default function PetFormScreen({ navigation, route, onAdicionar, onEditar }) {
+export default function PetFormScreen({ navigation, route }) {
   const petOriginal = route.params?.pet ?? petVazio;
   const editando = Boolean(route.params?.pet);
 
@@ -24,6 +29,8 @@ export default function PetFormScreen({ navigation, route, onAdicionar, onEditar
   const [raca, setRaca] = useState(petOriginal.raca);
   const [dataNascimento, setDataNascimento] = useState(petOriginal.dataNascimento);
   const [sexo, setSexo] = useState(petOriginal.sexo);
+  const fotoOriginal = petOriginal.foto || ''; // pets antigos não têm foto
+  const [fotoUri, setFotoUri] = useState(fotoOriginal);
   const [salvo, setSalvo] = useState(false);
   const [salvando, setSalvando] = useState(false);
   // Ação de sair que ficou esperando a resposta do modal (null = modal fechado)
@@ -34,7 +41,8 @@ export default function PetFormScreen({ navigation, route, onAdicionar, onEditar
     especie !== petOriginal.especie ||
     raca !== petOriginal.raca ||
     dataNascimento !== petOriginal.dataNascimento ||
-    sexo !== petOriginal.sexo;
+    sexo !== petOriginal.sexo ||
+    fotoUri !== fotoOriginal;
 
   const podeSalvar = nome.trim() !== '' && especie !== '' && sexo !== '' && dataNascimentoValida(dataNascimento);
 
@@ -50,17 +58,59 @@ export default function PetFormScreen({ navigation, route, onAdicionar, onEditar
     }
   }, [salvo, navigation]);
 
-  // Grava no Firebase e só volta para a lista se deu certo (se falhar, o AppNavigator mostra o erro)
-  async function salvar() {
-    const pet = { nome: nome.trim(), especie, raca: raca.trim(), dataNascimento, sexo };
+  async function escolherFoto() {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
 
-    setSalvando(true);
-    const deuCerto = editando ? await onEditar({ ...pet, id: petOriginal.id }) : await onAdicionar(pet);
-    setSalvando(false);
-
-    if (deuCerto) {
-      setSalvo(true);
+    if (!result.canceled) {
+      setFotoUri(result.assets[0].uri);
     }
+  }
+
+  // Envia a foto para o Cloudinary e devolve o endereço dela na nuvem
+  async function uploadFoto(id, imageUri) {
+    const formData = new FormData();
+    // A data no nome evita conflito com a foto antiga (o upload unsigned não sobrescreve)
+    const nomeFoto = 'pet_' + id + '_' + Date.now();
+
+    formData.append('file', {
+      uri: imageUri,
+      type: 'image/jpeg',
+      name: nomeFoto + '.jpg',
+    });
+    formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+    formData.append('public_id', 'fotos_pets/' + nomeFoto);
+
+    const result = await fetch(CLOUDINARY_UPLOAD_URL, {
+      method: 'POST',
+      body: formData,
+    });
+    const resultado = await result.json();
+
+    if (!result.ok) {
+      throw new Error(resultado.error ? resultado.error.message : 'Falha ao enviar a foto.');
+    }
+    return resultado.secure_url;
+  }
+
+  // Envia a foto (se mudou), grava no Firebase e só volta para a lista se deu certo
+  async function salvar() {
+    setSalvando(true);
+    try {
+      const id = editando ? petOriginal.id : petsRef.push().key;
+      const foto = fotoUri !== fotoOriginal ? await uploadFoto(id, fotoUri) : fotoOriginal;
+      const pet = { nome: nome.trim(), especie, raca: raca.trim(), dataNascimento, sexo, foto };
+
+      await petsRef.child(id).update(pet);
+      setSalvo(true);
+    } catch (error) {
+      alert('Erro ao salvar: ' + error.message);
+    }
+    setSalvando(false);
   }
 
   function sairSemSalvar() {
@@ -81,13 +131,16 @@ export default function PetFormScreen({ navigation, route, onAdicionar, onEditar
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Foto só visual por enquanto (o envio virá com o Cloudinary) */}
-        <View style={styles.foto}>
-          <View style={styles.circuloFoto}>
-            <MaterialCommunityIcons name="camera-outline" size={28} color={cores.primaria} />
-          </View>
-          <Text style={styles.textoFoto}>Adicionar foto</Text>
-        </View>
+        <TouchableOpacity style={styles.foto} onPress={escolherFoto} disabled={salvando}>
+          {fotoUri ? (
+            <Image source={{ uri: fotoUri }} style={styles.imagem} />
+          ) : (
+            <View style={styles.circuloFoto}>
+              <MaterialCommunityIcons name="camera-outline" size={28} color={cores.primaria} />
+            </View>
+          )}
+          <Text style={styles.textoFoto}>{fotoUri ? 'Trocar foto' : 'Adicionar foto'}</Text>
+        </TouchableOpacity>
 
         <CampoTexto rotulo="Nome" valor={nome} onChangeText={setNome} placeholder="Ex.: Thor" />
 
@@ -154,6 +207,11 @@ const styles = StyleSheet.create({
   foto: {
     alignItems: 'center',
     gap: 8,
+  },
+  imagem: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
   },
   circuloFoto: {
     width: 84,

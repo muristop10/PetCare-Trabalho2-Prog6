@@ -67,11 +67,19 @@ A interface sera organizada em componentes reutilizaveis para:
 
 ## Firebase (Realtime Database)
 
-Pets e agendamentos sao salvos, listados, editados e excluidos no Firebase (`src/config/firebase.js`, via API REST, sem instalar pacotes).
+Pets e agendamentos sao salvos, listados, editados e excluidos no Firebase com o SDK `firebase` 8.10.0 (`src/config/firebaseConfig.js`).
 
 - Banco: `https://petcare-murilolaura-default-rtdb.firebaseio.com` (nos `/pets` e `/agendamentos`).
 - As regras do banco precisam permitir leitura e escrita. Para desenvolvimento: `{ "rules": { ".read": true, ".write": true } }`.
 - Cada listagem (Meus Pets e Agendamentos) tem campo de busca.
+
+## Cloudinary (fotos dos pets)
+
+As fotos sao enviadas para a pasta `fotos_pets` e o endereco fica salvo no campo `foto` do pet. Preencha o cloud name e o upload preset (do tipo Unsigned) em `src/config/cloudinary.js`.
+
+## Mapa e GPS
+
+A tela Sobre mostra a clinica no `react-native-maps` e a localizacao da pessoa com `expo-location`. Funciona no celular (na web aparece so um aviso).
 
 ## Status
 

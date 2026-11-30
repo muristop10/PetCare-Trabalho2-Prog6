@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { Searchbar } from 'react-native-paper';
-import { cores, fontes, raios } from '../config/theme';
+import { cores, pesos, raios } from '../config/theme';
 
 // Campo de busca no topo das listagens (Meus Pets e Agendamentos)
 export default function CampoBusca({ valor, onChangeText, placeholder }) {
@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
   },
   texto: {
     minHeight: 0,
-    fontFamily: fontes.regular,
+    fontWeight: pesos.regular,
     fontSize: 14,
     color: cores.texto,
   },

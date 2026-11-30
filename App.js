@@ -1,14 +1,8 @@
-import { StatusBar } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
-import { PaperProvider } from 'react-native-paper';
+import { Provider as PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import {
-  useFonts,
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-} from '@expo-google-fonts/inter';
+
 import AppNavigator from './src/navigation/AppNavigator';
 import { cores, tema } from './src/config/theme';
 
@@ -19,22 +13,10 @@ const temaNavegacao = {
 };
 
 export default function App() {
-  const [fontesCarregadas] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-  });
-
-  // Espera a fonte Inter carregar antes de mostrar o app
-  if (!fontesCarregadas) {
-    return null;
-  }
-
   return (
     <SafeAreaProvider>
       <PaperProvider theme={tema}>
-        <StatusBar barStyle="light-content" />
+        <StatusBar style="light" />
         <NavigationContainer theme={temaNavegacao}>
           <AppNavigator />
         </NavigationContainer>

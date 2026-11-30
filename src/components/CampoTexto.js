@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { HelperText, Text, TextInput } from 'react-native-paper';
-import { cores, fontes, raios, tipografia } from '../config/theme';
+import { cores, pesos, raios, tipografia } from '../config/theme';
 
 // Rótulo em cima + caixa de texto (o rótulo fica fora da caixa, como no Figma).
 // "icone" mostra um ícone à direita, só visual.
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     height: 86,
   },
   texto: {
-    fontFamily: fontes.regular,
+    fontWeight: pesos.regular,
     fontSize: 14,
     color: cores.texto,
   },

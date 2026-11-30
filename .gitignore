@@ -3,7 +3,5 @@ node_modules/
 dist/
 web-build/
 
-# Arquivos só para rodar localmente (no Snack as dependências são outras)
-package.json
+# Arquivo só para rodar localmente
 package-lock.json
-app.json

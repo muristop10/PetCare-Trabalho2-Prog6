@@ -1,6 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { Card, Text } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Avatar, Card, Text } from 'react-native-paper';
 import BotaoIcone from './BotaoIcone';
 import { calcularIdade } from '../utils/datas';
 import { cores, raios, tipografia } from '../config/theme';
@@ -19,9 +18,11 @@ export default function CartaoPet({ pet, posicao, onEditar, onExcluir }) {
 
   return (
     <Card style={styles.cartao} contentStyle={styles.conteudo}>
-      <View style={[styles.avatar, { backgroundColor: cor.fundo }]}>
-        <MaterialCommunityIcons name="paw-outline" size={28} color={cor.icone} />
-      </View>
+      {pet.foto ? (
+        <Avatar.Image size={60} source={{ uri: pet.foto }} />
+      ) : (
+        <Avatar.Icon size={60} icon="paw-outline" color={cor.icone} style={{ backgroundColor: cor.fundo }} />
+      )}
 
       <View style={styles.textos}>
         <Text style={styles.nome}>{pet.nome}</Text>
@@ -48,13 +49,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 14,
     gap: 14,
-  },
-  avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   textos: {
     flex: 1,

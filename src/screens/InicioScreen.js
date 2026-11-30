@@ -1,14 +1,30 @@
+import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from 'react-native-paper';
+import firebase from '../config/firebaseConfig';
 import Cabecalho from '../components/Cabecalho';
 import MenuNotificacoes from '../components/MenuNotificacoes';
 import CartaoAtalho from '../components/CartaoAtalho';
 import SecaoServicos from '../components/SecaoServicos';
 import { servicosEsteticos, servicosVeterinarios } from '../config/dados';
-import { cores, espacos, raios, tipografia } from '../config/theme';
+import { acharProximoAgendamento } from '../utils/agendamentos';
+import { cores, espacos, pesos, raios, tipografia } from '../config/theme';
 
-// O próximo agendamento vem do AppNavigator (calculado com os agendamentos do Firebase; null se não houver)
-export default function InicioScreen({ navigation, proximoAgendamento }) {
+const agendamentosRef = firebase.database().ref('agendamentos');
+
+export default function InicioScreen({ navigation }) {
+  const [agendamentos, setAgendamentos] = useState([]);
+
+  useEffect(() => {
+    const aoReceberDados = (snapshot) => {
+      const dados = snapshot.val() || {};
+      const lista = Object.keys(dados).map((id) => ({ id, ...dados[id] }));
+      setAgendamentos(lista);
+    };
+
+    agendamentosRef.on('value', aoReceberDados);
+    return () => agendamentosRef.off('value', aoReceberDados);
+  }, []);
 
   function agendar(servico) {
     navigation.navigate('Agendar', { servico: servico.nome });
@@ -26,7 +42,7 @@ export default function InicioScreen({ navigation, proximoAgendamento }) {
           </View>
 
           <MenuNotificacoes
-            agendamento={proximoAgendamento}
+            agendamento={acharProximoAgendamento(agendamentos)}
             onAbrirAgendamento={() => navigation.navigate('Agendamentos')}
           />
         </View>
@@ -91,6 +107,7 @@ const styles = StyleSheet.create({
     color: cores.texto,
   },
   textoMarcaDestaque: {
+    fontWeight: pesos.negrito,
     color: cores.primaria,
   },
   saudacao: {

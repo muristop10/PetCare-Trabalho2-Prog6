@@ -1,4 +1,4 @@
-import { MD3LightTheme, configureFonts } from 'react-native-paper';
+import { MD3LightTheme } from 'react-native-paper';
 
 // Cores do Figma (estilos "Cor/...")
 export const cores = {
@@ -34,40 +34,40 @@ export const coresStatus = {
   Cancelado: { fundo: cores.perigoSuave, texto: cores.vermelhoEscuro },
 };
 
-// Nomes das fontes carregadas no App.js (cada peso é um arquivo)
-export const fontes = {
-  regular: 'Inter_400Regular',
-  medio: 'Inter_500Medium',
-  seminegrito: 'Inter_600SemiBold',
-  negrito: 'Inter_700Bold',
+// Pesos usados na fonte padrão do sistema
+export const pesos = {
+  regular: '400',
+  medio: '500',
+  seminegrito: '600',
+  negrito: '700',
 };
 
 // Estilos de texto do Figma
 export const tipografia = {
-  saudacao: { fontFamily: fontes.negrito, fontSize: 20, lineHeight: 26 },
-  tituloCabecalho: { fontFamily: fontes.negrito, fontSize: 24, lineHeight: 30 },
-  marca: { fontFamily: fontes.negrito, fontSize: 18, letterSpacing: -0.3 },
-  tituloSecao: { fontFamily: fontes.seminegrito, fontSize: 18, lineHeight: 24 },
-  tituloCartao: { fontFamily: fontes.seminegrito, fontSize: 12, lineHeight: 15 },
-  tituloCartaoGrande: { fontFamily: fontes.medio, fontSize: 15, lineHeight: 20 },
-  corpoMedio: { fontFamily: fontes.medio, fontSize: 14, lineHeight: 20 },
+  saudacao: { fontWeight: pesos.negrito, fontSize: 20, lineHeight: 26 },
+  tituloCabecalho: { fontWeight: pesos.negrito, fontSize: 24, lineHeight: 30 },
+  marca: { fontWeight: pesos.negrito, fontSize: 18, letterSpacing: -0.3 },
+  tituloSecao: { fontWeight: pesos.seminegrito, fontSize: 18, lineHeight: 24 },
+  tituloCartao: { fontWeight: pesos.seminegrito, fontSize: 12, lineHeight: 15 },
+  tituloCartaoGrande: { fontWeight: pesos.medio, fontSize: 15, lineHeight: 20 },
+  corpoMedio: { fontWeight: pesos.medio, fontSize: 14, lineHeight: 20 },
   sobretitulo: {
-    fontFamily: fontes.medio,
+    fontWeight: pesos.medio,
     fontSize: 12,
     lineHeight: 16,
     letterSpacing: 0.48,
     textTransform: 'uppercase',
   },
-  corpo: { fontFamily: fontes.regular, fontSize: 14, lineHeight: 20 },
-  corpoPequeno: { fontFamily: fontes.regular, fontSize: 12, lineHeight: 16 },
-  tituloModal: { fontFamily: fontes.negrito, fontSize: 18, lineHeight: 24 },
-  nomePet: { fontFamily: fontes.seminegrito, fontSize: 16, lineHeight: 22 },
-  rotuloChip: { fontFamily: fontes.seminegrito, fontSize: 14, lineHeight: 20 },
-  rotuloSelo: { fontFamily: fontes.seminegrito, fontSize: 12, lineHeight: 16 },
-  rotuloCampo: { fontFamily: fontes.seminegrito, fontSize: 13, lineHeight: 18 },
-  rotuloBotao: { fontFamily: fontes.seminegrito, fontSize: 16, lineHeight: 20 },
-  rotuloBotaoPequeno: { fontFamily: fontes.seminegrito, fontSize: 13, lineHeight: 16 },
-  rotuloAba: { fontFamily: fontes.medio, fontSize: 11, lineHeight: 14, letterSpacing: -0.22 },
+  corpo: { fontWeight: pesos.regular, fontSize: 14, lineHeight: 20 },
+  corpoPequeno: { fontWeight: pesos.regular, fontSize: 12, lineHeight: 16 },
+  tituloModal: { fontWeight: pesos.negrito, fontSize: 18, lineHeight: 24 },
+  nomePet: { fontWeight: pesos.seminegrito, fontSize: 16, lineHeight: 22 },
+  rotuloChip: { fontWeight: pesos.seminegrito, fontSize: 14, lineHeight: 20 },
+  rotuloSelo: { fontWeight: pesos.seminegrito, fontSize: 12, lineHeight: 16 },
+  rotuloCampo: { fontWeight: pesos.seminegrito, fontSize: 13, lineHeight: 18 },
+  rotuloBotao: { fontWeight: pesos.seminegrito, fontSize: 16, lineHeight: 20 },
+  rotuloBotaoPequeno: { fontWeight: pesos.seminegrito, fontSize: 13, lineHeight: 16 },
+  rotuloAba: { fontWeight: pesos.medio, fontSize: 11, lineHeight: 14, letterSpacing: -0.22 },
 };
 
 export const espacos = {
@@ -109,7 +109,6 @@ export const sombras = {
 
 export const tema = {
   ...MD3LightTheme,
-  fonts: configureFonts({ config: { fontFamily: fontes.regular } }),
   colors: {
     ...MD3LightTheme.colors,
     primary: cores.primaria,

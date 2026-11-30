@@ -1,5 +1,5 @@
 // Dados fixos do app (serviços, opções dos formulários e tela Sobre).
-// Pets e agendamentos NÃO ficam aqui: são gravados e lidos no Firebase (veja config/firebase.js).
+// Pets e agendamentos NÃO ficam aqui: são gravados e lidos no Firebase (veja config/firebaseConfig.js).
 
 // "icone" é o nome do ícone no MaterialCommunityIcons
 export const servicosEsteticos = [

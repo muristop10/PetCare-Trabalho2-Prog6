@@ -1,23 +1,7 @@
-import { StyleSheet, View } from 'react-native';
-import { raios } from '../config/theme';
+import { Text } from 'react-native-paper';
 
-// Versão para o navegador (o react-native-maps não funciona na web).
-// O Expo usa este arquivo sozinho quando o app roda na web.
-export default function Mapa({ latitude, longitude, titulo }) {
-  const endereco = `https://maps.google.com/maps?q=${latitude},${longitude}&z=16&output=embed`;
-
-  return (
-    <View style={styles.mapa}>
-      <iframe title={titulo} src={endereco} style={{ border: 0, width: '100%', height: '100%' }} />
-    </View>
-  );
+// O react-native-maps só funciona no celular. O Expo usa este arquivo sozinho na web,
+// para o resto do app continuar abrindo no navegador.
+export default function Mapa() {
+  return <Text>O mapa está disponível no celular (Android ou iOS).</Text>;
 }
-
-const styles = StyleSheet.create({
-  mapa: {
-    width: '100%',
-    height: 280,
-    borderRadius: raios.mapa,
-    overflow: 'hidden',
-  },
-});

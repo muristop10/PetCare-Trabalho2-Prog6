@@ -1,11 +1,19 @@
 import { StyleSheet } from 'react-native';
 import { BottomNavigation, Text } from 'react-native-paper';
-import { CommonActions } from '@react-navigation/native';
 import { cores, raios, sombras, tipografia } from '../config/theme';
 
 // Barra de abas do Paper usada no lugar da barra padrão do React Navigation
 // (é ela que tem o indicador em formato de pílula, como no Figma).
 export default function BarraAbas({ navigation, state, descriptors, insets }) {
+  function abrir(route) {
+    // Avisa a aba do toque (tocar na aba atual volta o stack dela para a lista)
+    const evento = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+
+    if (!evento.defaultPrevented) {
+      navigation.navigate(route.name);
+    }
+  }
+
   return (
     <BottomNavigation.Bar
       navigationState={state}
@@ -14,22 +22,7 @@ export default function BarraAbas({ navigation, state, descriptors, insets }) {
       activeColor={cores.primaria}
       inactiveColor={cores.textoSecundario}
       activeIndicatorStyle={styles.indicador}
-      onTabPress={({ route, preventDefault }) => {
-        const evento = navigation.emit({
-          type: 'tabPress',
-          target: route.key,
-          canPreventDefault: true,
-        });
-
-        if (evento.defaultPrevented) {
-          preventDefault();
-        } else {
-          navigation.dispatch({
-            ...CommonActions.navigate(route.name, route.params),
-            target: state.key,
-          });
-        }
-      }}
+      onTabPress={({ route }) => abrir(route)}
       renderIcon={({ route, focused, color }) =>
         descriptors[route.key].options.tabBarIcon({ focused, color, size: 22 })
       }

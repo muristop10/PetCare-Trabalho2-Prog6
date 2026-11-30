@@ -1,28 +1,70 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { FAB, Text } from 'react-native-paper';
+import firebase from '../../config/firebaseConfig';
+import TelaCarregando from '../../components/TelaCarregando';
 import Cabecalho from '../../components/Cabecalho';
 import CartaoPet from '../../components/CartaoPet';
 import AvisoAmarelo from '../../components/AvisoAmarelo';
 import CampoBusca from '../../components/CampoBusca';
 import DialogoConfirmacao from '../../components/DialogoConfirmacao';
+import { acharAvisoVacina } from '../../utils/agendamentos';
 import { filtrarPorBusca } from '../../utils/busca';
 import { cores, espacos, tipografia } from '../../config/theme';
 
-// A lista de pets vem do AppNavigator (pets, avisoVacina e onExcluir chegam por props)
-// erro = true quando não deu para ler os pets do Firebase
-export default function PetListScreen({ navigation, pets, erro, avisoVacina, onExcluir }) {
+const petsRef = firebase.database().ref('pets');
+const agendamentosRef = firebase.database().ref('agendamentos');
+
+export default function PetListScreen({ navigation }) {
+  const [pets, setPets] = useState([]);
+  const [agendamentos, setAgendamentos] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  // Fica true quando não deu para ler os pets do Firebase
+  const [erro, setErro] = useState(false);
   const [busca, setBusca] = useState('');
   // Pet escolhido na lixeira (null = modal fechado)
   const [petParaExcluir, setPetParaExcluir] = useState(null);
 
+  useEffect(() => {
+    const aoReceberPets = (snapshot) => {
+      const dados = snapshot.val() || {};
+      const lista = Object.keys(dados).map((id) => ({ id, ...dados[id] }));
+      setPets(lista);
+      setCarregando(false);
+    };
+    // Os agendamentos são usados só no aviso de vacina
+    const aoReceberAgendamentos = (snapshot) => {
+      const dados = snapshot.val() || {};
+      const lista = Object.keys(dados).map((id) => ({ id, ...dados[id] }));
+      setAgendamentos(lista);
+    };
+    const aoFalhar = () => {
+      setErro(true);
+      setCarregando(false);
+    };
+
+    petsRef.on('value', aoReceberPets, aoFalhar);
+    agendamentosRef.on('value', aoReceberAgendamentos);
+    return () => {
+      petsRef.off('value', aoReceberPets);
+      agendamentosRef.off('value', aoReceberAgendamentos);
+    };
+  }, []);
+
+  const avisoVacina = acharAvisoVacina(pets, agendamentos);
   const petsFiltrados = filtrarPorBusca(pets, busca, ['nome', 'especie', 'raca', 'sexo']);
   const contador = pets.length === 1 ? '1 pet cadastrado' : `${pets.length} pets cadastrados`;
 
-  async function confirmarExclusao() {
-    const pet = petParaExcluir;
+  function confirmarExclusao() {
+    petsRef
+      .child(petParaExcluir.id)
+      .remove()
+      .catch(() => alert('Erro ao excluir pet. Tente novamente.'));
     setPetParaExcluir(null);
-    await onExcluir(pet.id);
+  }
+
+  if (carregando) {
+    return <TelaCarregando />;
   }
 
   return (
